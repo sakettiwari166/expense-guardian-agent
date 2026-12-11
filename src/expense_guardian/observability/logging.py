@@ -22,7 +22,7 @@ class StructuredJsonFormatter(logging.Formatter):
   def format(self, record: logging.LogRecord) -> str:
     trace_ctx = get_current_trace_context()
     payload: dict[str, Any] = {
-      "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(),
+      "timestamp": dt.datetime.now(dt.UTC).isoformat(),
       "severity": record.levelname,
       "logger": record.name,
       "message": self._redactor.redact_text(record.getMessage()),

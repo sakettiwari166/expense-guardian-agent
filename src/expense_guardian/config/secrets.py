@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from functools import lru_cache
 
 
 class SecretRetrievalError(RuntimeError):
@@ -25,8 +24,8 @@ class SecretProvider:
   ) -> None:
     self._project_id = project_id
     self._use_secret_manager = use_secret_manager
+    self._cache: dict[tuple[str, str | None, str], str] = {}
 
-  @lru_cache(maxsize=32)
   def get_secret(
     self,
     secret_name: str,
@@ -35,12 +34,19 @@ class SecretProvider:
     required: bool = True,
   ) -> str | None:
     """Retrieve a secret from Secret Manager or environment variables."""
+    cache_key = (secret_name, env_var, version)
+    if cache_key in self._cache:
+      return self._cache[cache_key]
+
     if self._use_secret_manager:
-      return self._fetch_from_secret_manager(secret_name, version)
+      secret_val = self._fetch_from_secret_manager(secret_name, version)
+      self._cache[cache_key] = secret_val
+      return secret_val
 
     env_key = env_var or secret_name.upper().replace("-", "_")
     value = os.getenv(env_key)
     if value:
+      self._cache[cache_key] = value
       return value
     if required:
       raise SecretRetrievalError(

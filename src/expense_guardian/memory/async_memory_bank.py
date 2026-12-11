@@ -54,7 +54,7 @@ class AsyncMemoryBank:
     memory_type: str,
     scrubbed_content: str,
   ) -> None:
-    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    now = dt.datetime.now(dt.UTC).isoformat()
     with sqlite3.connect(self._db_path) as conn:
       conn.execute(
         """

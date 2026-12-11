@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any
 
 from expense_guardian.config.secrets import SecretProvider
 from expense_guardian.config.settings import Settings
