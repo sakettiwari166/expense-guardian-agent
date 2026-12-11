@@ -1,0 +1,33 @@
+# Google Agents CLI declarative deployment manifest for Agent Runtime
+apiVersion: agents.google.com/v1
+kind: AgentDeployment
+metadata:
+  name: expense-guardian-agent
+  description: Synthetic corporate expense audit and approval multi-agent system
+spec:
+  entrypoint: expense_guardian.orchestration.pipeline:build_expense_guardian_app
+  runtime:
+    pythonVersion: "3.12"
+    region: us-central1
+    minInstances: 0
+    maxInstances: 5
+  observability:
+    openTelemetry: true
+    structuredLogging: true
+    piiRedaction: true
+  memory:
+    sessionPersistence: true
+    memoryBankAsyncConsolidation: true
+    historyCompaction:
+      interval: 3
+      overlapSize: 1
+  security:
+    secretManagerRefs:
+      - name: GOOGLE_API_KEY
+        secretId: google-api-key
+        version: latest
+    modelArmor:
+      enabled: true
+  evaluation:
+    evalsetPath: evals/expense_guardian.evalset.json
+    minPassRate: 0.9

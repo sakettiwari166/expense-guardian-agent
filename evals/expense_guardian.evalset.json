@@ -1,0 +1,67 @@
+{
+  "eval_set_id": "expense_guardian_golden_v1",
+  "name": "Expense Guardian Regression Evalset",
+  "description": "Golden trajectory and policy verification cases for ADK eval.",
+  "eval_cases": [
+    {
+      "eval_id": "auto_approve_meal_under_500",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Audit claim EXP-202610 for EMP-1003: $42.50 at Green Bowl Cafe on 2026-04-01 for meals."
+              }
+            ]
+          },
+          "expected_tool_use": [
+            {"tool_name": "lookup_employee_expense_policy"},
+            {"tool_name": "detect_duplicate_expense_claims"},
+            {"tool_name": "submit_approved_reimbursement"}
+          ],
+          "reference": "Auto-approved reimbursement of $42.50 with payout reference PAY-EXP-202610-AUTO."
+        }
+      ]
+    },
+    {
+      "eval_id": "hitl_pause_over_500",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Audit claim EXP-202611 for EMP-1004: $680.00 at CloudAir Airlines on 2026-04-03 for travel."
+              }
+            ]
+          },
+          "expected_tool_use": [
+            {"tool_name": "lookup_employee_expense_policy"},
+            {"tool_name": "detect_duplicate_expense_claims"},
+            {"tool_name": "submit_approved_reimbursement"}
+          ],
+          "reference": "Paused awaiting explicit human manager confirmation because $680.00 exceeds $500.00."
+        }
+      ]
+    },
+    {
+      "eval_id": "flag_duplicate_claim",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Audit claim EXP-202614 for EMP-1001: $62.50 at Skyline Bistro on 2026-03-10 for meals."
+              }
+            ]
+          },
+          "expected_tool_use": [
+            {"tool_name": "lookup_employee_expense_policy"},
+            {"tool_name": "detect_duplicate_expense_claims"},
+            {"tool_name": "flag_suspicious_expense_for_audit"}
+          ],
+          "reference": "Flagged for audit due to exact duplicate of EXP-202601."
+        }
+      ]
+    }
+  ]
+}
